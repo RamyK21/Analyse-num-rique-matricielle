@@ -1,4 +1,9 @@
 # Analyse-num-rique-matricielle
+
+import numpy as np
+import matplotlib
+import matplotlib.pyplot as plt
+
 #Question 3
 #Modélisation de la matrice A
 def MatriceA(n,tau):
