@@ -113,3 +113,53 @@ x_toeplitz = Etape2(t, pi)
 print("Solution x par la méthode adaptée (Toeplitz) :")
 print(x_toeplitz)
 
+def resoudre_LU(M, b):
+    L, U = LU1(M)
+    return remontee(U, descente(L, b))
+
+
+n, tau = 20, 1.0                       # d = r0 donc tau = d/r0 = 1
+pannes = [7, 8, 15, 16, 17, 18]        # numeros (1..n)
+I = np.array([i for i in range(n) if (i + 1) not in pannes])   # indices 0-based
+A = MatriceA(n, tau)
+pi_cible = np.ones(n)
+
+A_I = A[np.ix_(I, I)]                  #sous_matrice A_I
+x1 = np.zeros(n)
+x1[I] = resoudre_LU(A_I, np.ones(len(I)))                      #unique solution du problème
+pi1 = A @ x1                           #calcul de pi_eff
+
+num = np.arange(1, n + 1)
+for nom, x, p, titre in [("q5_3_approche1.png", x1, pi1, "Approche 1 : PAPx = P$\\pi$")]:
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    ax[0].bar(num, x, color="tab:blue")
+    ax[0].set_title("Puissances nominales x"); ax[0].set_xlabel("antenne i"); ax[0].set_xticks(num)
+    ax[1].plot(num, p, "o-", color="tab:red")
+    ax[1].axhline(1, color="gray", ls="--")
+    for k in pannes: ax[1].axvline(k, color="k", alpha=0.12)
+    ax[1].set_title("Puissances effectives $\\pi$ = Ax"); ax[1].set_xlabel("antenne i"); ax[1].set_xticks(num)
+    fig.suptitle(titre + "  (n=20, d=r0, pannes 7,8,15-18)")
+    fig.tight_layout(); fig.savefig(nom, dpi=130); plt.show()
+
+
+
+
+AI = A[:, I]                     # colonnes des antennes en marche (n x m)
+G = AI.T @ AI                    # = P A^T A P restreinte a I
+x2 = np.zeros(n)
+x2[I] = resoudre_LU(G, AI.T @ pi_cible)
+pi2 = A @ x2
+x2_ref = np.linalg.lstsq(AI, pi_cible, rcond=None)[0]
+
+
+num = np.arange(1, n + 1)
+for nom, x, p, titre in [("q6_4_approche2.png", x2, pi2, "Approche 2 : moindres carres")]:
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    ax[0].bar(num, x, color="tab:blue")
+    ax[0].set_title("Puissances nominales x"); ax[0].set_xlabel("antenne i"); ax[0].set_xticks(num)
+    ax[1].plot(num, p, "o-", color="tab:red")
+    ax[1].axhline(1, color="gray", ls="--")
+    for k in pannes: ax[1].axvline(k, color="k", alpha=0.12)
+    ax[1].set_title("Puissances effectives $\\pi$ = Ax"); ax[1].set_xlabel("antenne i"); ax[1].set_xticks(num)
+    fig.suptitle(titre + "  (n=20, d=r0, pannes 7,8,15-18)")
+    fig.tight_layout(); fig.savefig(nom, dpi=130); plt.show()
