@@ -1,8 +1,5 @@
 # Analyse-num-rique-matricielle
 #Question 3
-
-import numpy as np
-
 #Modélisation de la matrice A
 def MatriceA(n,tau):
     #Initialisation d'une matrice nulle de taille n x n
@@ -66,9 +63,10 @@ print ("La solution x du probleme (4) est:")
 print(x)
 
 
-    
+import numpy as np
 
 def Etape1(t):
+    t=np.asarray(t,dtype=float)
     n = len(t)
     F = []
     # Initialisation (k = 1) : f_1 = (1 / t_0)
@@ -89,6 +87,8 @@ def Etape1(t):
     return F
 
 def Etape2(t, b):
+    t=np.asarray(t,dtype=float)
+    b=np.asarray(b,dtype=float)
     n = len(t)
     # Appel de la première étape pour récupérer (f_1, ..., f_n)
     F = Etape1(t)
@@ -102,3 +102,14 @@ def Etape2(t, b):
         # Mise à jour du point : x_k = [x_{k-1} ; 0] + theta_k * f_k
         x = np.append(x, 0.0) + theta_k * f_k
     return x
+
+# Résolution avec l'algorithme de Toeplitz
+n = 20
+tau = 1.0
+k = np.arange(n)
+t = 1.0 / (1.0 + (tau * k) ** 2)
+pi = np.ones(n, dtype=float)
+x_toeplitz = Etape2(t, pi)
+print("Solution x par la méthode adaptée (Toeplitz) :")
+print(x_toeplitz)
+
